@@ -3,6 +3,7 @@
 * [Presentación del proyecto](README.md)
 * [Arquitectura de la infraestructura](architecture.md)
 * [Guía de despliegue](deployment.md)
+* [Mantenimiento y resolución de incidencias](maintenance.md)
 
 ## Servicios de la infraestructura
 
