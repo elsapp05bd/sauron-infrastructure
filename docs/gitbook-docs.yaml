@@ -1,0 +1,14 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+
+site:
+  title: "Sauron - Infraestructura de servicios IT"
+  structure:
+    - type: space
+      key: space-sauron-docs
+      title: "Documentación técnica"
+      path: documentacion
+      default: true
+      content:
+        directory: ./
+        language: es
