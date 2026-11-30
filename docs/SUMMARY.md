@@ -2,6 +2,7 @@
 
 * [Presentación del proyecto](README.md)
 * [Arquitectura de la infraestructura](architecture.md)
+* [Guía de despliegue](deployment.md)
 
 ## Servicios de la infraestructura
 
