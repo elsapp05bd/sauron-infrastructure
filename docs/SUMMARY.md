@@ -4,6 +4,7 @@
 * [Arquitectura de la infraestructura](architecture.md)
 * [Guía de despliegue](deployment.md)
 * [Mantenimiento y resolución de incidencias](maintenance.md)
+* [Manual de usuario](user_manual.md)
 
 ## Servicios de la infraestructura
 
