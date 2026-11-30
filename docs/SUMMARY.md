@@ -8,3 +8,4 @@
 
 * [Uptime Kuma](services/uptime-kuma.md)
 * [Portainer](services/portainer.md)
+* [Nginx Proxy Manager](services/nginx-proxy-manager.md)
