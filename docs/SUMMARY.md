@@ -12,3 +12,5 @@
 * [Portainer](services/portainer.md)
 * [Nginx Proxy Manager](services/nginx-proxy-manager.md)
 * [osTicket](services/osticket.md)
+* [Wiki.js](services/wikijs.md)
+* [BookStack](services/bookstack.md)
