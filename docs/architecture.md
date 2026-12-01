@@ -11,7 +11,7 @@ Los servicios se gestionan mediante Docker y Docker Compose, utilizando Nginx Pr
 ```mermaid
 flowchart TD
     A[Usuario] --> B[Internet]
-    B --> C[DNS - asirsauron.es]
+    B --> C[DNS - asirsauron.com]
     C --> D[Nginx Proxy Manager]
 
     subgraph VPS Sauron
@@ -19,6 +19,8 @@ flowchart TD
         D --> F[Uptime Kuma]
         D --> G[osTicket]
         D --> H[Portainer]
+        D --> J[Wiki.js]
+        D --> K[BookStack]
     end
 
     I[Let's Encrypt] -. Certificados SSL .-> D
