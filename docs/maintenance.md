@@ -1057,3 +1057,263 @@ La combinación de Docker, Portainer, Uptime Kuma, Nginx Proxy Manager y osTicke
 La aplicación de procedimientos de mantenimiento preventivo, copias de seguridad y controles de seguridad contribuye a mejorar la disponibilidad y fiabilidad de los servicios.
 
 Finalmente, la metodología Docs as Code permite mantener la documentación organizada, versionada y accesible, facilitando la evolución y administración de la infraestructura.
+
+## 24. Mantenimiento de Wiki.js
+
+### 24.1. Comprobación del servicio
+
+Wiki.js se encuentra desplegado mediante Docker Compose en el VPS Sauron, utilizando PostgreSQL como base de datos.
+
+```bash
+cd /root/stacks/wikijs
+docker compose ps
+docker compose logs --tail=50
+```
+
+### 24.2. Reinicio del servicio
+
+```bash
+cd /root/stacks/wikijs
+docker compose restart
+```
+
+### 24.3. Elementos que deben protegerse
+
+- Archivo compose.yaml.
+- Variables de entorno y credenciales.
+- Base de datos PostgreSQL.
+- Volumen wikijs_db_data.
+- Volumen de contenido montado en /wiki/data/content.
+- Configuración del proxy inverso.
+
+### 24.4. Comprobación del acceso HTTPS
+
+```bash
+curl -I https://wiki.asirsauron.com
+```
+
+## 25. Mantenimiento de BookStack
+
+### 25.1. Comprobación del servicio
+
+```bash
+cd /root/stacks/bookstack
+docker compose ps
+docker compose logs --tail=50
+```
+
+### 25.2. Reinicio del servicio
+
+```bash
+cd /root/stacks/bookstack
+docker compose restart
+```
+
+### 25.3. Elementos que deben protegerse
+
+- Archivo docker-compose.yml.
+- Variables de entorno y credenciales.
+- Clave APP_KEY de la aplicación.
+- Base de datos MariaDB 11.4.
+- Volumen bookstack_bookstack_config.
+- Volumen bookstack_bookstack_db.
+- Configuración del proxy inverso.
+
+### 25.4. Comprobación del acceso HTTPS
+
+```bash
+curl -I https://bookstack.asirsauron.com
+```
+
+### 25.5. Revisión de permisos
+
+Se debe comprobar periódicamente que los usuarios invitados únicamente disponen de permisos de lectura sobre el contenido autorizado.
+
+Las operaciones de creación, edición, eliminación y administración deben permanecer restringidas a usuarios autorizados.
+
+## 26. Mantenimiento de las bases de datos
+
+La infraestructura utiliza PostgreSQL y MariaDB para almacenar la información de diferentes aplicaciones.
+
+| Aplicación | Base de datos | Versión |
+|---|---|---|
+| Wiki.js | PostgreSQL | 16 Alpine |
+| BookStack | MariaDB | 11.4 |
+| osTicket | MariaDB | 11.4 |
+| Nextcloud | PostgreSQL | 17 |
+
+### 26.1. Comprobación de los contenedores
+
+```bash
+docker logs --tail=50 wikijs-wikijs-db-1
+docker logs --tail=50 bookstack-bookstack-db-1
+docker logs --tail=50 osticket-db-1
+docker logs --tail=50 nextcloud-db-1
+```
+
+### 26.2. Copias de seguridad
+
+Para realizar copias consistentes de las bases de datos se recomienda utilizar las herramientas propias de cada motor:
+
+- PostgreSQL: pg_dump y pg_dumpall.
+- MariaDB: mariadb-dump.
+
+Las copias deben almacenarse en una ubicación protegida y, preferiblemente, externa al VPS.
+
+Las credenciales utilizadas para realizar las copias no deben publicarse en GitHub ni GitBook.
+
+## 27. Protección de los datos persistentes
+
+### 27.1. Inventario de volúmenes
+
+```bash
+docker volume ls
+docker system df -v
+```
+
+### 27.2. Volúmenes identificados en Sauron
+
+| Volumen | Servicio |
+|---|---|
+| wikijs_db_data | Wiki.js |
+| bookstack_bookstack_config | BookStack |
+| bookstack_bookstack_db | MariaDB de BookStack |
+| osticket_mariadb_data | MariaDB de osTicket |
+| osticket_osticket_data | osTicket |
+| nextcloud_nextcloud_data | Nextcloud |
+| nextcloud_postgres_data | PostgreSQL de Nextcloud |
+| portainer_portainer_data | Portainer |
+| uptime-kuma_uptime_data | Uptime Kuma |
+| p8-duplicati_configuracion | Duplicati |
+
+Wiki.js dispone adicionalmente de un volumen anónimo destinado al almacenamiento de contenido.
+
+### 27.3. Precauciones
+
+No deben eliminarse volúmenes sin comprobar previamente su contenido y su relación con los servicios instalados.
+
+Especialmente, debe evitarse ejecutar docker compose down -v o docker volume prune sin una revisión previa y una copia de seguridad.
+
+## 28. Actualización controlada de los servicios
+
+Antes de actualizar un servicio se recomienda:
+
+1. Consultar las novedades de la versión.
+2. Comprobar la compatibilidad con la base de datos.
+3. Realizar una copia de seguridad.
+4. Conservar la configuración original.
+5. Descargar la imagen correspondiente.
+6. Recrear los contenedores.
+7. Comprobar los registros.
+8. Verificar el funcionamiento desde el navegador.
+
+Ejemplo de actualización de un stack:
+
+```bash
+docker compose config --quiet
+docker compose pull
+docker compose up -d
+docker compose ps
+docker compose logs --tail=50
+```
+
+Este procedimiento debe ejecutarse desde el directorio correspondiente al servicio y únicamente después de realizar las comprobaciones previas.
+
+## 29. Comprobación de certificados HTTPS
+
+Nginx Proxy Manager centraliza el acceso HTTPS a los servicios conectados a la red proxy.
+
+### 29.1. Verificación de Wiki.js y BookStack
+
+```bash
+curl -I https://wiki.asirsauron.com
+curl -I https://bookstack.asirsauron.com
+```
+
+### 29.2. Comprobación de caducidad
+
+```bash
+echo | openssl s_client -connect wiki.asirsauron.com:443 -servername wiki.asirsauron.com 2>/dev/null | openssl x509 -noout -dates
+```
+
+```bash
+echo | openssl s_client -connect bookstack.asirsauron.com:443 -servername bookstack.asirsauron.com 2>/dev/null | openssl x509 -noout -dates
+```
+
+También debe comprobarse el estado de los certificados desde el apartado SSL Certificates de Nginx Proxy Manager.
+
+## 30. Plan de mantenimiento preventivo
+
+| Frecuencia recomendada | Tarea |
+|---|---|
+| Diaria | Comprobar la disponibilidad de los servicios |
+| Diaria | Revisar las alertas de Uptime Kuma |
+| Diaria | Comprobar el resultado de las copias programadas |
+| Semanal | Revisar los registros de Docker |
+| Semanal | Comprobar el espacio disponible |
+| Semanal | Revisar las incidencias de osTicket |
+| Mensual | Revisar las actualizaciones disponibles |
+| Mensual | Comprobar los certificados HTTPS |
+| Mensual | Revisar usuarios y permisos |
+| Mensual | Realizar una prueba de restauración en un entorno aislado |
+| Tras cada cambio | Actualizar GitHub y GitBook |
+
+## 31. Recuperación ante incidencias
+
+En caso de fallo de un servicio se recomienda seguir el siguiente procedimiento:
+
+```mermaid
+flowchart TD
+    A[Incidencia detectada] --> B[Comprobar contenedores]
+    B --> C[Revisar registros]
+    C --> D[Comprobar redes y almacenamiento]
+    D --> E[Identificar la causa]
+    E --> F[Aplicar solucion]
+    F --> G[Verificar funcionamiento]
+    G --> H{Servicio recuperado}
+    H -->|Si| I[Documentar incidencia]
+    H -->|No| J[Evaluar restauracion]
+    J --> G
+```
+
+La restauración debe realizarse utilizando copias previamente verificadas y evitando sobrescribir información válida sin autorización.
+
+## 32. Comprobación general de Sauron
+
+Los siguientes comandos permiten consultar el estado general de la infraestructura:
+
+```bash
+docker compose ls
+docker ps
+docker stats --no-stream
+docker network ls
+docker volume ls
+docker system df
+df -h
+free -h
+uptime
+```
+
+Estos comandos son de consulta y no modifican la configuración del servidor.
+
+## 33. Documentación relacionada
+
+- [Manual de Wiki.js](services/wikijs.md)
+- [Manual de BookStack](services/bookstack.md)
+- [Guía de despliegue](deployment.md)
+- [Arquitectura de la infraestructura](architecture.md)
+- [Documentación oficial de Wiki.js](https://docs.requarks.io/)
+- [Documentación oficial de BookStack](https://www.bookstackapp.com/docs/)
+- [Documentación oficial de PostgreSQL](https://www.postgresql.org/docs/)
+- [Documentación oficial de MariaDB](https://mariadb.com/kb/en/)
+- [ChatGPT](https://chatgpt.com/)
+
+## 34. Conclusión de la actualización
+
+La incorporación de Wiki.js y BookStack amplía los servicios de documentación de la infraestructura Sauron.
+
+El mantenimiento preventivo, la protección de los datos persistentes, las copias de seguridad y la revisión de los permisos contribuyen a garantizar la disponibilidad, integridad y seguridad de los servicios.
+
+La documentación se mantiene mediante GitHub y GitBook, aplicando la metodología Docs as Code.
+
+Actualización del inventario y de los procedimientos: 1 de diciembre de 2026.
