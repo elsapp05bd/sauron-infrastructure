@@ -478,7 +478,7 @@ Desde Nginx Proxy Manager se crea un Proxy Host con los siguientes parámetros:
 
 | Parámetro | Valor |
 |---|---|
-| Domain Names | kuma.asirsauron.es |
+| Domain Names | kuma.asirsauron.com |
 | Scheme | http |
 | Forward Hostname | ukuma |
 | Forward Port | 3001 |
@@ -488,7 +488,7 @@ Desde Nginx Proxy Manager se crea un Proxy Host con los siguientes parámetros:
 
 ### 10.5. Acceso al servicio
 
-https://kuma.asirsauron.es
+https://kuma.asirsauron.com
 
 ### 10.6. Configuración inicial
 
@@ -553,7 +553,7 @@ docker compose ps
 
 | Parámetro | Valor de referencia |
 |---|---|
-| Domain Names | portainer.asirsauron.es |
+| Domain Names | portainer.asirsauron.com |
 | Scheme | https |
 | Forward Hostname | portainer |
 | Forward Port | 9443 |
@@ -563,7 +563,7 @@ docker compose ps
 
 ### 11.5. Acceso al servicio
 
-https://portainer.asirsauron.es
+https://portainer.asirsauron.com
 
 ### 11.6. Configuración inicial
 
@@ -701,9 +701,9 @@ Los nombres definitivos deben coincidir con los configurados en la infraestructu
 ### 13.2. Comprobación de la resolución
 
 ```bash
-nslookup asirsauron.es
-nslookup kuma.asirsauron.es
-nslookup portainer.asirsauron.es
+nslookup asirsauron.com
+nslookup kuma.asirsauron.com
+nslookup portainer.asirsauron.com
 ```
 
 Estos comandos permiten comprobar que los dominios resuelven hacia la dirección IP correspondiente.
@@ -809,9 +809,9 @@ Muestra el consumo de CPU, memoria y otros recursos de los contenedores.
 ### 15.8. Comprobación HTTP y HTTPS
 
 ```bash
-curl -I https://asirsauron.es
-curl -I https://kuma.asirsauron.es
-curl -I https://portainer.asirsauron.es
+curl -I https://asirsauron.com
+curl -I https://kuma.asirsauron.com
+curl -I https://portainer.asirsauron.com
 ```
 
 Una respuesta HTTP 200 indica que la petición se ha procesado correctamente.
@@ -890,7 +890,7 @@ docker ps
 ### 17.3. Error de resolución DNS
 
 ```bash
-nslookup kuma.asirsauron.es
+nslookup kuma.asirsauron.com
 ```
 
 Se debe comprobar que el registro DNS apunta a la dirección IP correcta.
